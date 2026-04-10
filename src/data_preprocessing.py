@@ -18,11 +18,13 @@ def load_and_clean_data(path):
 
     df_final = df_clean[cols].dropna()
 
-    # Encode categorical
-    df_encoded = pd.get_dummies(df_final, drop_first=True)
 
-    # Convert bool → int
-    bool_cols = df_encoded.select_dtypes(include='bool').columns
-    df_encoded[bool_cols] = df_encoded[bool_cols].astype(int)
+    # moving encoding to pipeline
+    # # Encode categorical
+    # df_encoded = pd.get_dummies(df_final, drop_first=True)
 
-    return df_encoded
+    # # Convert bool → int
+    # bool_cols = df_encoded.select_dtypes(include='bool').columns
+    # df_encoded[bool_cols] = df_encoded[bool_cols].astype(int)
+
+    return df_final
