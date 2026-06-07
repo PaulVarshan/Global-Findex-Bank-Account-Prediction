@@ -5,21 +5,29 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-
 def train(df):
     X = df.drop("account", axis=1)
     y = df["account"]
 
 
-    categorical_cols = ["regionwb", "educ", "inc_q", "urbanicity", "female", "emp_in"]
-    numeric_cols = ["age", "internet_use"]
+    categorical_cols = [
+    "female",
+    "educ",
+    "inc_q",
+    "emp_in",
+    "internet_use",
+    "con1",
+    "saved",
+    "borrowed"
+]
+    numeric_cols = ["age"]
 
     preprocessor = ColumnTransformer(
         transformers=[
             ("cat", OneHotEncoder(handle_unknown='ignore'), categorical_cols),
             ("num", StandardScaler(), numeric_cols)
-        ],
-        remainder='passthrough'
+        ]
+        
     )
 
     pipeline = Pipeline([
@@ -35,4 +43,8 @@ def train(df):
 
     pipeline.fit(X_train, y_train)
 
-    return pipeline, X_test, y_test
+    feature_names = pipeline.named_steps[
+    "preprocessing"
+].get_feature_names_out()
+
+    return pipeline, X_test, y_test, feature_names  

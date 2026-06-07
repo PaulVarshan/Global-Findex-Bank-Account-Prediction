@@ -1,5 +1,5 @@
-from data_preprocessing import load_and_clean_data
-from train_model import train
+from src.preprocessing.data_preprocessing import load_and_clean_data
+from src.models.train_model import train
 
 from sklearn.metrics import accuracy_score, classification_report
 import pandas as pd

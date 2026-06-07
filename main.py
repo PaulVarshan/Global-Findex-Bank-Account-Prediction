@@ -1,34 +1,37 @@
-from src.data_preprocessing import load_and_clean_data
-from src.train_model import train
+from src.version2.data_preprocessing import load_and_clean_data # v2 
+from src.version2.train import train # v2
 
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
 import pandas as pd
-
+import joblib
 
 def main():
-	# Step 1: load + preprocess
-	df = load_and_clean_data("dataset/dataset.csv")
 
-	# Step 2: train
-	model, X_test, y_test, feature_names = train(df)
+    # Load cleaned data
+    df = load_and_clean_data("dataset/dataset.csv")
 
-	# Step 3: predict
-	y_pred = model.predict(X_test)
+    # Train model
+    model, X_test, y_test, feature_names = train(df)
 
-	# Step 4: evaluate
-	print("Accuracy:", accuracy_score(y_test, y_pred))
-	print(classification_report(y_test, y_pred))
+    # Predict
+    y_pred = model.predict(X_test)
+    # joblib.dump(model, "model_v2.pkl")
+    # print("Model saved successfully.")
 
-	# Step 5: feature importance
-	feature_importance = pd.DataFrame(
-		{
-			"feature": feature_names,
-			"importance": model.coef_[0],
-		}
-	).sort_values("importance", ascending=False)
+    # Evaluation
+    print("=== Logistic Regression ===")
+    print("Accuracy:", accuracy_score(y_test, y_pred))
 
-	print(feature_importance.head(10))
+    print("\nClassification Report:")
+    print(classification_report(y_test, y_pred))
+
+    print("\nConfusion Matrix:")
+    print(confusion_matrix(y_test, y_pred))
 
 
 if __name__ == "__main__":
-	main()
+    main()
