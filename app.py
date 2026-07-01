@@ -3,7 +3,7 @@ import joblib
 import pandas as pd
 
 app = Flask(__name__)
-model = joblib.load("models\modelv1.pkl")
+model = joblib.load("models/model_v1_logistic.pkl")
 
 def validate_input(data):
     errors = []

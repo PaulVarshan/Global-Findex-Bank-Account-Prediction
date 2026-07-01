@@ -1,2 +1,35 @@
+# Custom ignores
 inspect_models.py
-dataRelatedTodataset
+dataRelatedTodataset/
+misc/
+
+# Python caches and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+
+# Flask / Web
+instance/
+.webassets-cache
+*.log
+
+# Models & Datasets (Uncomment these if you want to stop tracking large files!)
+# models/*.pkl
+# dataset/*.csv

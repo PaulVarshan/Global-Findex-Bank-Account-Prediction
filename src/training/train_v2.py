@@ -7,7 +7,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 
 
-def train2(df):
+def train(df):
     X = df.drop("account", axis=1)
     y = df["account"]
 

@@ -3,12 +3,13 @@ import os
 # Add the project root to the python path so it can find the 'src' folder
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
 
+# pyrefly: ignore [missing-import]
 import joblib
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 
-from src.version2.data_preprocessing import load_and_clean_data
+from src.preprocessing.preprocess_v3 import load_and_clean_data
 
 # Load + preprocess
 df = load_and_clean_data("dataset/dataset.csv")
@@ -23,8 +24,8 @@ X_train, X_test, y_train, y_test = train_test_split(
     random_state=42
 )
 
-# Load the saved model_v2
-model = joblib.load("models/model_v2.pkl")
+# Load the saved model_v3
+model = joblib.load("models/model_v3_behavioral.pkl")
 
 # Predict
 y_pred = model.predict(X_test)
