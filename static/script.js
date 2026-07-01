@@ -1,14 +1,87 @@
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("predict-form");
     const predictionCard = document.getElementById("prediction-card");
-    const predResult = document.getElementById("pred-result");
-    const predProb = document.getElementById("pred-prob");
-    const predBar = document.getElementById("pred-bar");
+    const resultsContainer = document.getElementById("results-container");
+    const insightText = document.getElementById("insight-text");
     const submitBtn = document.getElementById("submit-btn");
+    
+    const modelSelect = document.getElementById("model-select");
+    const modelInfo = document.getElementById("model-info");
+    const formContainer = document.getElementById("form-container");
+    const fieldGroups = document.querySelectorAll(".field-group");
+
+    const modelDetails = {
+        v1: {
+            title: "Model Version 1 - Baseline",
+            purpose: "The first version of the project. Uses demographic and socioeconomic features to establish a baseline.",
+            algorithms: ["Logistic Regression", "Random Forest"],
+            accuracy: ["Logistic Regression : 73.21%", "Random Forest : 73.42%"],
+            features: ["Age", "Gender", "Education", "Income", "Employment", "Internet", "Region", "Urbanicity"]
+        },
+        v2: {
+            title: "Model Version 2 - No Region",
+            purpose: "Aims to see if the model generalizes better without relying on specific regional geographic features.",
+            algorithms: ["Logistic Regression", "Random Forest"],
+            accuracy: ["Logistic Regression : 72.80%", "Random Forest : 72.95%"],
+            features: ["Age", "Gender", "Education", "Income", "Employment", "Internet", "Urbanicity"]
+        },
+        v3: {
+            title: "Model Version 3 - Behavioral",
+            purpose: "Focuses on behavioral indicators like saving and borrowing habits, dropping less impactful demographics.",
+            algorithms: ["Logistic Regression"],
+            accuracy: ["Logistic Regression : 78.50%"],
+            features: ["Age", "Gender", "Education", "Income", "Employment", "Internet", "Mobile Phone", "Saved Money", "Borrowed Money"]
+        }
+    };
+
+    modelSelect.addEventListener("change", (e) => {
+        const selectedModel = e.target.value;
+        if (!selectedModel || !modelDetails[selectedModel]) return;
+
+        // Update Model Info Section
+        const details = modelDetails[selectedModel];
+        document.getElementById("info-title").innerText = details.title;
+        document.getElementById("info-purpose").innerText = details.purpose;
+        
+        document.getElementById("info-algorithms").innerHTML = details.algorithms
+            .map(alg => `<li><span class="text-green-500 mr-2">✓</span>${alg}</li>`).join("");
+            
+        document.getElementById("info-accuracy").innerHTML = details.accuracy
+            .map(acc => `<li>${acc}</li>`).join("");
+            
+        document.getElementById("info-features").innerHTML = details.features
+            .map(f => `<li><span class="text-slate-400 mr-2">•</span>${f}</li>`).join("");
+
+        modelInfo.classList.remove("hidden");
+        formContainer.classList.remove("hidden");
+        predictionCard.classList.add("hidden");
+
+        // Toggle form fields
+        fieldGroups.forEach(group => {
+            const applicableModels = group.getAttribute("data-fields").split(",");
+            if (applicableModels.includes(selectedModel)) {
+                group.classList.remove("hidden");
+                // enable inputs
+                const inputs = group.querySelectorAll("input, select");
+                inputs.forEach(input => input.disabled = false);
+            } else {
+                group.classList.add("hidden");
+                // disable inputs so they aren't validated or submitted
+                const inputs = group.querySelectorAll("input, select");
+                inputs.forEach(input => input.disabled = true);
+            }
+        });
+    });
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         
+        const selectedModel = modelSelect.value;
+        if (!selectedModel) {
+            alert("Please select a model first.");
+            return;
+        }
+
         const originalHTML = submitBtn.innerHTML;
         submitBtn.innerHTML = `
             <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -21,15 +94,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const formData = new FormData(form);
         const data = {
-            age: parseInt(formData.get("age")),
-            female: parseInt(formData.get("female")),
-            educ: parseInt(formData.get("educ")),
-            inc_q: parseInt(formData.get("inc_q")),
-            emp_in: parseInt(formData.get("emp_in")),
-            urbanicity: parseInt(formData.get("urbanicity")),
-            internet_use: parseInt(formData.get("internet_use")),
-            regionwb: formData.get("regionwb")
+            model_version: selectedModel
         };
+        
+        // Only collect active fields
+        for (let [key, value] of formData.entries()) {
+            if (key !== "regionwb") {
+                data[key] = parseInt(value);
+            } else {
+                data[key] = value;
+            }
+        }
 
         try {
             const response = await fetch("/", {
@@ -43,34 +118,56 @@ document.addEventListener("DOMContentLoaded", () => {
             if (response.ok) {
                 const result = await response.json();
                 
+                resultsContainer.innerHTML = "";
+                
+                let hasPositive = false;
+                
+                Object.entries(result.results).forEach(([algName, algResult]) => {
+                    const percent = Math.round(algResult.probability * 100);
+                    const isLikely = algResult.prediction === 1;
+                    if (isLikely) hasPositive = true;
+                    
+                    const resultText = isLikely ? "Likely to have account" : "Unlikely to have account";
+                    const resultColor = isLikely ? "text-[#003049]" : "text-slate-500";
+                    
+                    const resultHtml = `
+                        <div class="mb-4">
+                            <div class="flex justify-between items-end mb-1">
+                                <h4 class="text-sm font-bold text-slate-700">${algName}</h4>
+                                <span class="bg-[#e9f2fb] text-[#005fb8] text-[0.7rem] font-bold px-2 py-0.5 rounded">${algResult.probability.toFixed(3)}</span>
+                            </div>
+                            <h3 class="text-base font-bold ${resultColor} mb-2 relative z-10 transition-colors">
+                                ${resultText}
+                            </h3>
+                            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden relative z-10">
+                                <div class="h-full bg-[#003049] rounded-full transition-all duration-700 ease-out" style="width: 0%" data-target-width="${percent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    resultsContainer.innerHTML += resultHtml;
+                });
+                
+                if (hasPositive) {
+                    insightText.innerText = "Insight: The model predicts favorable conditions for owning a bank account based on the provided profile.";
+                } else {
+                    insightText.innerText = "Insight: The model suggests a lower probability of owning a bank account. Consider improving financial indicators.";
+                }
+                
                 // Display Card
                 predictionCard.classList.remove("hidden");
                 predictionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-                // Animate changes
-                predProb.innerText = result.probability.toFixed(3);
-                const percent = Math.round(result.probability * 100);
-                
-                // Small delay to allow layout recalculation
+                // Animate bars after a short delay
                 setTimeout(() => {
-                    predBar.style.width = percent + "%";
-                    
-                    if (result.prediction === 1) {
-                        predResult.innerText = "Likely to have account";
-                        predResult.classList.remove("text-slate-500");
-                        predResult.classList.add("text-[#003049]");
-                    } else {
-                        predResult.innerText = "Unlikely to have account";
-                        predResult.classList.remove("text-[#003049]");
-                        predResult.classList.add("text-slate-500");
-                    }
+                    const bars = resultsContainer.querySelectorAll('[data-target-width]');
+                    bars.forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-target-width');
+                    });
                 }, 50);
 
             } else {
-                // console.error("Backend error");
                 const err = await response.json();
                 alert(err.error.join("\n"));
-            
             }
         } catch (error) {
             console.error("Error calculating prediction:", error);
