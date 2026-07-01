@@ -89,12 +89,26 @@ def home():
             filtered_data = {k: data[k] for k in cols if k in data}
             df = pd.DataFrame([filtered_data])
             
+            print(f"--- DEBUG: Input to Models ({model_version}) ---")
+            print("input_df:")
+            print(df)
+            print("------------------------------------------")
+            
             results = {}
             for key in model_keys:
                 if key in models:
                     model = models[key]
-                    prediction = int(model.predict(df)[0])
-                    probability = float(model.predict_proba(df)[0][1])
+                    
+                    pred = model.predict(df)
+                    prob = model.predict_proba(df)
+                    
+                    print(f"--- DEBUG: {key} ---")
+                    print(f"{key}.predict(input_df):", pred)
+                    print(f"{key}.predict_proba(input_df):", prob)
+                    print("------------------------------------------")
+                    
+                    prediction = int(pred[0])
+                    probability = float(prob[0][1])
                     
                     alg_name = "Logistic Regression" if "logistic" in key or "behavioral" in key else "Random Forest"
                     
