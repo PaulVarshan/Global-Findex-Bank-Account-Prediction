@@ -33,3 +33,5 @@ instance/
 # Models & Datasets (Uncomment these if you want to stop tracking large files!)
 # models/*.pkl
 # dataset/*.csv
+
+.temp
