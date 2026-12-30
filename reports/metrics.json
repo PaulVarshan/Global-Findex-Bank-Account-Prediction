@@ -1,0 +1,322 @@
+{
+  "dataset": {
+    "total_rows": 144090,
+    "total_columns": 199,
+    "class_1_count": 106312,
+    "class_0_count": 37778
+  },
+  "experiments": [
+    {
+      "experiment": "V1: Logistic Regression (Balanced)",
+      "version": "v1",
+      "feature_set": "8 features (incl. regionwb)",
+      "n_test": 27274,
+      "accuracy": 0.7320891691721053,
+      "balanced_accuracy": 0.7476743525932639,
+      "precision_class_0": 0.5008748906386702,
+      "recall_class_0": 0.781356626177153,
+      "f1_class_0": 0.6104387695260436,
+      "precision_class_1": 0.8988891694016663,
+      "recall_class_1": 0.7139920790093749,
+      "f1_class_1": 0.7958425302450337,
+      "f1_macro": 0.7031406498855386,
+      "f1_weighted": 0.7460348982589649,
+      "roc_auc": 0.821206455055946,
+      "confusion_matrix": [
+        [
+          5725,
+          1602
+        ],
+        [
+          5705,
+          14242
+        ]
+      ]
+    },
+    {
+      "experiment": "V1: Random Forest (Balanced)",
+      "version": "v1",
+      "feature_set": "8 features (incl. regionwb)",
+      "n_test": 27274,
+      "accuracy": 0.7341790716433233,
+      "balanced_accuracy": 0.6895225671353777,
+      "precision_class_0": 0.5044699872286079,
+      "recall_class_0": 0.5930121468541013,
+      "f1_class_0": 0.5451693851944793,
+      "precision_class_1": 0.8402014897379562,
+      "recall_class_1": 0.7860329874166542,
+      "f1_class_1": 0.8122150849564858,
+      "f1_macro": 0.6786922350754825,
+      "f1_weighted": 0.7404748252895421,
+      "roc_auc": 0.7631449833118225,
+      "confusion_matrix": [
+        [
+          4345,
+          2982
+        ],
+        [
+          4268,
+          15679
+        ]
+      ]
+    },
+    {
+      "experiment": "V2: Logistic Regression (No Region)",
+      "version": "v2",
+      "feature_set": "7 features (no regionwb)",
+      "n_test": 27274,
+      "accuracy": 0.7104568453472171,
+      "balanced_accuracy": 0.7117297408351868,
+      "precision_class_0": 0.4741847826086957,
+      "recall_class_0": 0.7144806878667941,
+      "f1_class_0": 0.5700441008330157,
+      "precision_class_1": 0.8711346556609585,
+      "recall_class_1": 0.7089787938035795,
+      "f1_class_1": 0.7817362704181753,
+      "f1_macro": 0.6758901856255954,
+      "f1_weighted": 0.7248664117047317,
+      "roc_auc": 0.7807544948391933,
+      "confusion_matrix": [
+        [
+          5235,
+          2092
+        ],
+        [
+          5805,
+          14142
+        ]
+      ]
+    },
+    {
+      "experiment": "V2: Random Forest (No Region)",
+      "version": "v2",
+      "feature_set": "7 features (no regionwb)",
+      "n_test": 27274,
+      "accuracy": 0.7134267067536848,
+      "balanced_accuracy": 0.6891075804272888,
+      "precision_class_0": 0.47509422430477743,
+      "recall_class_0": 0.6365497475092124,
+      "f1_class_0": 0.5440970601959869,
+      "precision_class_1": 0.8474537434839893,
+      "recall_class_1": 0.7416654133453652,
+      "f1_class_1": 0.79103839161587,
+      "f1_macro": 0.6675677259059285,
+      "f1_weighted": 0.7246990524902014,
+      "roc_auc": 0.7430481515746494,
+      "confusion_matrix": [
+        [
+          4664,
+          2663
+        ],
+        [
+          5153,
+          14794
+        ]
+      ]
+    },
+    {
+      "experiment": "V3: Behavioral Logistic Regression",
+      "version": "v3",
+      "feature_set": "9 behavioral features (no region)",
+      "n_test": 19493,
+      "accuracy": 0.7127686861950444,
+      "balanced_accuracy": 0.7109296145079347,
+      "precision_class_0": 0.5815191670610507,
+      "recall_class_0": 0.7044575032248818,
+      "f1_class_0": 0.6371119320759608,
+      "precision_class_1": 0.8132415542070465,
+      "recall_class_1": 0.7174017257909875,
+      "f1_class_1": 0.7623211784183045,
+      "f1_macro": 0.6997165552471327,
+      "f1_weighted": 0.7175058646271727,
+      "roc_auc": 0.7800917391311717,
+      "confusion_matrix": [
+        [
+          4915,
+          2062
+        ],
+        [
+          3537,
+          8979
+        ]
+      ]
+    },
+    {
+      "experiment": "V1: Random Forest (Default/Unbalanced)",
+      "version": "v1",
+      "feature_set": "8 features (incl. regionwb)",
+      "n_test": 27274,
+      "accuracy": 0.7519982400821295,
+      "balanced_accuracy": 0.6683742694720783,
+      "precision_class_0": 0.542761658818168,
+      "recall_class_0": 0.48764842363859695,
+      "f1_class_0": 0.5137311286843997,
+      "precision_class_1": 0.818568459716785,
+      "recall_class_1": 0.8491001153055597,
+      "f1_class_1": 0.8335548009252424,
+      "f1_macro": 0.673642964804821,
+      "f1_weighted": 0.7476360487616927,
+      "roc_auc": 0.7684768143154082,
+      "confusion_matrix": [
+        [
+          3573,
+          3754
+        ],
+        [
+          3010,
+          16937
+        ]
+      ]
+    }
+  ],
+  "v1_top_coefficients": [
+    {
+      "feature": "cat__regionwb_High income",
+      "coefficient": 1.1884
+    },
+    {
+      "feature": "cat__educ_3.0",
+      "coefficient": 0.92
+    },
+    {
+      "feature": "cat__regionwb_South Asia",
+      "coefficient": 0.7437
+    },
+    {
+      "feature": "num__internet_use",
+      "coefficient": 0.5064
+    },
+    {
+      "feature": "num__age",
+      "coefficient": 0.4004
+    },
+    {
+      "feature": "cat__emp_in_1.0",
+      "coefficient": 0.388
+    },
+    {
+      "feature": "cat__inc_q_5.0",
+      "coefficient": 0.3033
+    },
+    {
+      "feature": "cat__regionwb_Sub-Saharan Africa (excluding high income)",
+      "coefficient": 0.1839
+    },
+    {
+      "feature": "cat__inc_q_4.0",
+      "coefficient": 0.1271
+    },
+    {
+      "feature": "cat__female_2",
+      "coefficient": 0.0774
+    }
+  ],
+  "v1_bottom_coefficients": [
+    {
+      "feature": "cat__inc_q_1.0",
+      "coefficient": -0.2688
+    },
+    {
+      "feature": "cat__emp_in_2.0",
+      "coefficient": -0.3462
+    },
+    {
+      "feature": "cat__regionwb_Latin America & Caribbean (excluding high income)",
+      "coefficient": -0.6677
+    },
+    {
+      "feature": "cat__educ_1.0",
+      "coefficient": -0.8496
+    },
+    {
+      "feature": "cat__regionwb_Middle East & North Africa (excluding high income)",
+      "coefficient": -1.1738
+    }
+  ],
+  "v3_coefficients": [
+    {
+      "feature": "cat__educ_3.0",
+      "coefficient": 0.7551
+    },
+    {
+      "feature": "cat__saved_1.0",
+      "coefficient": 0.5089
+    },
+    {
+      "feature": "num__age",
+      "coefficient": 0.3755
+    },
+    {
+      "feature": "cat__con1_1",
+      "coefficient": 0.3554
+    },
+    {
+      "feature": "cat__internet_use_1",
+      "coefficient": 0.2724
+    },
+    {
+      "feature": "cat__inc_q_5.0",
+      "coefficient": 0.2284
+    },
+    {
+      "feature": "cat__emp_in_1.0",
+      "coefficient": 0.2284
+    },
+    {
+      "feature": "cat__borrowed_1.0",
+      "coefficient": 0.1545
+    },
+    {
+      "feature": "cat__inc_q_4.0",
+      "coefficient": 0.0642
+    },
+    {
+      "feature": "cat__female_2",
+      "coefficient": 0.0557
+    },
+    {
+      "feature": "cat__inc_q_3.0",
+      "coefficient": -0.0423
+    },
+    {
+      "feature": "cat__educ_2.0",
+      "coefficient": -0.0498
+    },
+    {
+      "feature": "cat__female_1",
+      "coefficient": -0.0856
+    },
+    {
+      "feature": "cat__inc_q_2.0",
+      "coefficient": -0.1035
+    },
+    {
+      "feature": "cat__inc_q_1.0",
+      "coefficient": -0.1767
+    },
+    {
+      "feature": "cat__borrowed_0.0",
+      "coefficient": -0.1844
+    },
+    {
+      "feature": "cat__emp_in_2.0",
+      "coefficient": -0.2583
+    },
+    {
+      "feature": "cat__internet_use_0",
+      "coefficient": -0.3023
+    },
+    {
+      "feature": "cat__con1_2",
+      "coefficient": -0.3853
+    },
+    {
+      "feature": "cat__saved_0.0",
+      "coefficient": -0.5388
+    },
+    {
+      "feature": "cat__educ_1.0",
+      "coefficient": -0.7352
+    }
+  ]
+}

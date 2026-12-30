@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Findex Bank Account Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#f0f4f8] flex items-center justify-center min-h-screen font-sans antialiased text-slate-800 sm:py-8">
+
+<div class="bg-gradient-to-br from-[#f8fafc] to-[#f1f5f9] sm:rounded-[2rem] shadow-2xl w-full max-w-[440px] sm:max-w-[820px] min-h-screen sm:min-h-0 relative overflow-hidden flex flex-col">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between p-6 pb-2">
+        <div class="flex items-center gap-2 text-slate-800 font-bold text-sm tracking-tight">
+            <svg class="w-5 h-5 text-[#003049]" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
+            Global Findex — Bank Account Prediction Explorer
+        </div>
+        <span class="text-[0.7rem] font-semibold bg-[#e9f2fb] text-[#003049] px-2.5 py-1 rounded-full">Global Findex 2024</span>
+    </div>
+
+    <div class="p-6 pt-2 flex-grow overflow-y-auto">
+        <!-- Welcome Section -->
+        <div id="welcome-section" class="mb-6">
+            <h1 class="text-[2rem] leading-[1.15] font-bold text-[#003049] tracking-tight mb-3">
+                Financial Inclusion Predictor
+            </h1>
+            <p class="text-[0.9rem] text-slate-600 leading-relaxed">
+                Predict whether an adult (age 15+) is likely to own a financial account using machine learning models trained on the World Bank Global Findex 2024 dataset. Switch between experiment versions below to compare how feature selection affects predictions.
+            </p>
+        </div>
+
+        <hr class="border-slate-200 mb-6">
+
+        <!-- Model Selection -->
+        <div class="mb-6">
+            <label for="model-select" class="text-[0.8rem] font-bold text-slate-600 tracking-wide uppercase block mb-2">Choose Experiment Version</label>
+            <select id="model-select" class="w-full sm:w-2/3 px-4 py-3 bg-white text-sm font-medium border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all text-slate-800">
+                <option value="" disabled selected>Select a Model Version...</option>
+                <option value="v1">Version 1 — Baseline (8 Demographic Features + Region)</option>
+                <option value="v2">Version 2 — No Region Ablation (7 Demographic Features)</option>
+                <option value="v3">Version 3 — Behavioral (9 Features — Recommended Final Model)</option>
+            </select>
+        </div>
+
+        <!-- Model Info Section (Hidden initially) -->
+        <div id="model-info" class="hidden mb-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h2 id="info-title" class="text-lg font-bold text-[#003049] mb-3"></h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Purpose</h3>
+                    <p id="info-purpose" class="text-sm text-slate-700 leading-relaxed"></p>
+
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-1.5">Algorithms</h3>
+                    <ul id="info-algorithms" class="text-sm text-slate-700 space-y-1"></ul>
+
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-1.5">Held-Out Test Metrics</h3>
+                    <ul id="info-metrics" class="text-xs text-slate-700 space-y-1.5"></ul>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Features Used</h3>
+                    <ul id="info-features" class="text-sm text-slate-700 space-y-1 grid grid-cols-2 gap-x-2"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Card (Hidden initially) -->
+        <div id="prediction-card" class="hidden bg-white rounded-2xl p-5 mb-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border-l-4 border-l-[#003049] relative overflow-hidden transition-all duration-500">
+            <div class="absolute -right-6 -top-6 w-24 h-24 bg-blue-50 rounded-full blur-xl opacity-60"></div>
+
+            <div class="flex justify-between items-start mb-4">
+                <span class="text-[0.65rem] font-bold tracking-widest text-slate-400 uppercase">Prediction Results</span>
+            </div>
+
+            <div id="results-container" class="space-y-5 relative z-10"></div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 relative z-10">
+                <p id="insight-text" class="text-xs text-slate-500 italic"></p>
+            </div>
+        </div>
+
+        <!-- Form (Hidden initially) -->
+        <div id="form-container" class="hidden">
+            <form id="predict-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
+                    <!-- Age -->
+                    <div class="space-y-1.5 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase">Age (15–100)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <input name="age" type="number" min="15" max="100" value="32" placeholder="Enter age (15–100)" required
+                                class="w-full pl-9 pr-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none placeholder-slate-300 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Gender (Global Findex codebook: 1 = Female, 2 = Male) -->
+                    <div class="space-y-1.5 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase">Gender</label>
+                        <select name="female" class="w-full px-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all">
+                            <option value="1">Female</option>
+                            <option value="2">Male</option>
+                        </select>
+                    </div>
+
+                    <!-- Region (All 7 World Bank Regions in Global Findex 2024) -->
+                    <div class="space-y-1.5 sm:col-span-2 field-group" data-fields="v1">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase">World Bank Region</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <select name="regionwb" class="w-full pl-9 pr-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all text-slate-700">
+                                {% for region in regions %}
+                                <option value="{{ region }}">{{ region }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="space-y-1.5 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase">Education Level</label>
+                        <select name="educ" class="w-full px-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all text-slate-700">
+                            <option value="1">Primary education or less</option>
+                            <option value="2" selected>Secondary education</option>
+                            <option value="3">Tertiary education or more</option>
+                        </select>
+                    </div>
+
+                    <!-- Employment (Global Findex codebook: 1 = In workforce, 2 = Out of workforce) -->
+                    <div class="space-y-1.5 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase">Workforce Status</label>
+                        <select name="emp_in" class="w-full px-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all">
+                            <option value="1">In Workforce (Employed / Seeking)</option>
+                            <option value="2">Out of Workforce</option>
+                        </select>
+                    </div>
+
+                    <!-- Income -->
+                    <div class="space-y-1.5 sm:col-span-2 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase leading-tight">Within-Economy Household Income Quintile</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <select name="inc_q" class="w-full pl-9 pr-3 py-2.5 bg-white text-sm border border-slate-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003049]/20 outline-none transition-all text-slate-700">
+                                <option value="1">Lowest 20% (Poorest)</option>
+                                <option value="2">Lower-middle 20%</option>
+                                <option value="3" selected>Middle 20%</option>
+                                <option value="4">Upper-middle 20%</option>
+                                <option value="5">Highest 20% (Richest)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Urbanicity (Global Findex codebook: 1 = Rural, 2 = Urban) -->
+                    <div class="space-y-1.5 pt-1 field-group" data-fields="v1,v2">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase block">Household Area</label>
+                        <div class="flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative h-[44px]">
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="urbanicity" value="2" class="sr-only peer" checked>
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-[#003049] peer-checked:bg-white rounded-lg transition-all peer-checked:shadow-sm">Urban</div>
+                            </label>
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="urbanicity" value="1" class="sr-only peer">
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-[#003049] peer-checked:bg-white rounded-lg transition-all peer-checked:shadow-sm">Rural</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Internet -->
+                    <div class="space-y-1.5 pt-1 field-group" data-fields="v1,v2,v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase block">Internet Access (Past 3 Months)</label>
+                        <div class="flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative h-[44px]">
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="internet_use" value="1" class="sr-only peer" checked>
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">Yes</div>
+                            </label>
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="internet_use" value="0" class="sr-only peer">
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">No</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Phone (con1: 1 = Yes, 2 = No) -->
+                    <div class="space-y-1.5 pt-1 field-group" data-fields="v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase block">Owns a Mobile Phone</label>
+                        <div class="flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative h-[44px]">
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="con1" value="1" class="sr-only peer" checked>
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">Yes</div>
+                            </label>
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="con1" value="2" class="sr-only peer">
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">No</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Saved Money -->
+                    <div class="space-y-1.5 pt-1 field-group" data-fields="v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase block">Saved Money in Past Year</label>
+                        <div class="flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative h-[44px]">
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="saved" value="1" class="sr-only peer" checked>
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">Yes</div>
+                            </label>
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="saved" value="0" class="sr-only peer">
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">No</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Borrowed Money -->
+                    <div class="space-y-1.5 pt-1 field-group" data-fields="v3">
+                        <label class="text-[0.7rem] font-semibold text-slate-500 tracking-wide uppercase block">Borrowed Money in Past Year</label>
+                        <div class="flex bg-slate-200/50 p-1 rounded-xl shadow-inner relative h-[44px]">
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="borrowed" value="1" class="sr-only peer">
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">Yes</div>
+                            </label>
+                            <label class="flex-1 text-center relative z-10 cursor-pointer h-full">
+                                <input type="radio" name="borrowed" value="0" class="sr-only peer" checked>
+                                <div class="flex items-center justify-center h-full text-xs font-semibold text-slate-500 peer-checked:text-white peer-checked:bg-[#003049] rounded-lg transition-all shadow-sm">No</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-2"></div>
+
+                <button type="submit" id="submit-btn" class="w-full sm:w-1/2 bg-[#003049] text-white text-sm font-semibold py-3.5 rounded-xl shadow-[0_4px_14px_0_rgba(0,48,73,0.39)] hover:bg-[#002233] hover:-translate-y-0.5 transition-all focus:ring-4 focus:ring-[#003049]/30 focus:outline-none flex justify-center items-center gap-2">
+                    <span>Calculate Prediction</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
